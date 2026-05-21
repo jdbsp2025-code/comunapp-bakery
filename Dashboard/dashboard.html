@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMUNAPP - Panel Principal</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #E67E22; /* Color cálido, ideal para panaderías */
+            --background: #ecf0f1;
+            --text: #333;
+            --white: #fff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { background-color: var(--background); color: var(--text); }
+
+        /* Barra de Navegación Superior */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+        .user-info { display: flex; align-items: center; gap: 20px; }
+        .badge-turno {
+            background-color: var(--secondary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .btn-logout {
+            background: none; border: 1px solid var(--white); color: var(--white);
+            padding: 5px 15px; border-radius: 5px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-logout:hover { background-color: var(--white); color: var(--primary); }
+
+        /* Cuadrícula de Módulos */
+        .container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+        .grid-modulos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        /* Tarjetas de cada Módulo */
+        .card {
+            background-color: var(--white);
+            padding: 30px 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-top: 5px solid var(--secondary);
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .card h3 { margin-bottom: 10px; color: var(--primary); }
+        .card p { font-size: 14px; color: #7f8c8d; }
+        
+        /* Clase para ocultar elementos según el rol */
+        .oculto { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">COMUNAPP</div>
+        <div class="user-info">
+            <span id="nombreUsuario">Usuario</span>
+            <span class="badge-turno" id="turnoActual">Turno: Cargando...</span>
+            <button class="btn-logout" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>Bienvenido al Sistema</h2>
+        <p>Selecciona un módulo para comenzar a trabajar.</p>
+
+        <div class="grid-modulos" id="contenedorModulos">
+            
+            <div class="card" onclick="abrirModulo('Ventas')">
+                <h3>🛒 Punto de Venta</h3>
+                <p>Registrar ventas, facturación y cuadre de caja.</p>
+            </div>
+
+            <div class="card modulo-produccion" onclick="abrirModulo('Produccion')">
+                <h3>🥖 Producción</h3>
+                <p>Horneado de pan, palmeritas y control de merma.</p>
+            </div>
+
+            <div class="card" onclick="abrirModulo('Inventario')">
+                <h3>📦 Inventario</h3>
+                <p>Consultar stock disponible en vitrina y almacén.</p>
+            </div>
+
+            <div class="card modulo-admin" onclick="abrirModulo('Usuarios')">
+                <h3>🔐 Gestión de Usuarios</h3>
+                <p>Crear usuarios, cambiar claves y asignar roles.</p>
+            </div>
+
+            <div class="card modulo-admin" onclick="abrirModulo('Reportes')">
+                <h3>📊 Reportes Globales</h3>
+                <p>Cierres de turno, ventas totales y auditoría.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // SIMULACIÓN DE DATOS DE SESIÓN (Esto vendría de tu base de datos tras el Login)
+        // Prueba cambiando el rol a 'Ventas' o 'Produccion' para ver cómo desaparecen los módulos
+        const sesionActual = {
+            nombre: "Manuel",
+            rol: "Administrador", // Cambiar a "Ventas" para probar la seguridad
+            turno: "Mañana"       // Puede ser "Mañana" o "Tarde"
+        };
+
+        // Función que se ejecuta al cargar la página
+        window.onload = function() {
+            // 1. Mostrar datos del usuario en la barra superior
+            document.getElementById('nombreUsuario').innerText = "Hola, " + sesionActual.nombre;
+            document.getElementById('turnoActual').innerText = "Turno " + sesionActual.turno;
+
+            // 2. Lógica de Seguridad y Permisos
+            aplicarPermisos(sesionActual.rol);
+        };
+
+        function aplicarPermisos(rol) {
+            const modulosAdmin = document.querySelectorAll('.modulo-admin');
+            const modulosProduccion = document.querySelectorAll('.modulo-produccion');
+
+            if (rol === "Ventas") {
+                // Si es ventas, ocultamos la gestión de usuarios, reportes y producción
+                modulosAdmin.forEach(modulo => modulo.classList.add('oculto'));
+                modulosProduccion.forEach(modulo => modulo.classList.add('oculto'));
+            } 
+            else if (rol === "Produccion") {
+                // Si es producción, solo ve inventario y producción (habría que ajustar las clases según necesites)
+                modulosAdmin.forEach(modulo => modulo.classList.add('oculto'));
+            }
+            // Si es Administrador, no ocultamos nada.
+        }
+
+        // Acciones de los botones
+        function abrirModulo(nombreModulo) {
+            alert("Abriendo el módulo de " + nombreModulo + " en el Turno " + sesionActual.turno);
+            // Aquí iría el código real para cambiar de pantalla: window.location.href = 'ventas.html';
+        }
+
+        function cerrarSesion() {
+            if(confirm("¿Estás seguro de cerrar el turno y salir del sistema?")) {
+                alert("Redirigiendo a la pantalla de Login...");
+            }
+        }
+    </script>
+</body>
+</html>

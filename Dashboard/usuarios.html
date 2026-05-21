@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMUNAPP - Gestión de Usuarios</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #E67E22;
+            --background: #ecf0f1;
+            --text: #333;
+            --white: #fff;
+            --success: #27ae60;
+            --danger: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--background); color: var(--text); }
+
+        /* Cabecera (Igual al Dashboard) */
+        header {
+            background-color: var(--primary); color: var(--white);
+            padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+        .btn-volver {
+            background: none; border: 1px solid var(--white); color: var(--white);
+            padding: 5px 15px; border-radius: 5px; cursor: pointer; text-decoration: none;
+        }
+        .btn-volver:hover { background-color: var(--white); color: var(--primary); }
+
+        /* Contenedor Principal */
+        .container { padding: 40px; max-width: 1000px; margin: 0 auto; }
+        .header-seccion { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        .btn-nuevo {
+            background-color: var(--secondary); color: var(--white); padding: 10px 20px;
+            border: none; border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .btn-nuevo:hover { background-color: #d35400; }
+
+        /* Tabla de Usuarios */
+        .tabla-contenedor {
+            background-color: var(--white); border-radius: 10px; padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th, td { padding: 15px; border-bottom: 1px solid #ddd; }
+        th { background-color: #f8f9fa; color: var(--primary); }
+        
+        /* Etiquetas de Estado */
+        .badge { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; color: var(--white); }
+        .bg-activo { background-color: var(--success); }
+        .bg-inactivo { background-color: #95a5a6; }
+
+        /* Botones de Acción */
+        .acciones button {
+            background: none; border: none; cursor: pointer; font-size: 18px; margin-right: 10px;
+        }
+        .btn-editar { color: #3498db; }
+        .btn-clave { color: var(--secondary); }
+
+        /* Modal (Ventana Emergente) */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: var(--white); padding: 30px; border-radius: 10px;
+            width: 100%; max-width: 400px;
+        }
+        .modal-header { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .modal-header h3 { color: var(--primary); }
+        .cerrar-modal { background: none; border: none; font-size: 20px; cursor: pointer; color: #7f8c8d; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+        }
+        .btn-guardar {
+            width: 100%; background-color: var(--success); color: var(--white);
+            padding: 12px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">COMUNAPP</div>
+        <div>
+            <a href="dashboard.html" class="btn-volver">◀ Volver al Menú</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="header-seccion">
+            <h2>Gestión de Personal</h2>
+            <button class="btn-nuevo" onclick="abrirModal('modalNuevoUsuario')">+ Nuevo Usuario</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nombre Completo</th>
+                        <th>Usuario (Login)</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="listaUsuarios">
+                    <tr>
+                        <td>Manuel M.</td>
+                        <td>manuel.admin</td>
+                        <td>Administrador</td>
+                        <td><span class="badge bg-activo">Activo</span></td>
+                        <td class="acciones">
+                            <button class="btn-editar" title="Editar Nombre/Rol" onclick="editarUsuario('Manuel M.')">✏️</button>
+                            <button class="btn-clave" title="Cambiar Contraseña" onclick="abrirModalClave('manuel.admin')">🔑</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Ana García</td>
+                        <td>ana.ventas</td>
+                        <td>Ventas</td>
+                        <td><span class="badge bg-activo">Activo</span></td>
+                        <td class="acciones">
+                            <button class="btn-editar" title="Editar Nombre/Rol" onclick="editarUsuario('Ana García')">✏️</button>
+                            <button class="btn-clave" title="Cambiar Contraseña" onclick="abrirModalClave('ana.ventas')">🔑</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Carlos Pérez</td>
+                        <td>carlos.horno</td>
+                        <td>Producción</td>
+                        <td><span class="badge bg-inactivo">Inactivo</span></td>
+                        <td class="acciones">
+                            <button class="btn-editar" title="Editar Nombre/Rol" onclick="editarUsuario('Carlos Pérez')">✏️</button>
+                            <button class="btn-clave" title="Cambiar Contraseña" onclick="abrirModalClave('carlos.horno')">🔑</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="modalClave">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="tituloClave">Cambiar Contraseña</h3>
+                <button class="cerrar-modal" onclick="cerrarModal('modalClave')">✖</button>
+            </div>
+            <form onsubmit="guardarClave(event)">
+                <p style="margin-bottom: 15px; font-size: 14px; color: #7f8c8d;">
+                    Usuario seleccionado: <strong id="usuarioSeleccionado"></strong>
+                </p>
+                <div class="form-group">
+                    <label>Nueva Contraseña</label>
+                    <input type="password" id="nuevaClave" required placeholder="Ingresa la nueva clave">
+                </div>
+                <div class="form-group">
+                    <label>Confirmar Contraseña</label>
+                    <input type="password" id="confirmaClave" required placeholder="Repite la clave">
+                </div>
+                <button type="submit" class="btn-guardar">Actualizar Contraseña</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="modalNuevoUsuario">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Datos del Empleado</h3>
+                <button class="cerrar-modal" onclick="cerrarModal('modalNuevoUsuario')">✖</button>
+            </div>
+            <form onsubmit="guardarUsuario(event)">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="nombreCompleto" required placeholder="Ej. Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Usuario (Para iniciar sesión)</label>
+                    <input type="text" id="username" required placeholder="Ej. juan.ventas">
+                </div>
+                <div class="form-group">
+                    <label>Rol en el Sistema</label>
+                    <select required>
+                        <option value="Ventas">Ventas</option>
+                        <option value="Producción">Producción</option>
+                        <option value="Administrador">Administrador</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-guardar">Guardar Cambios</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Funciones para abrir y cerrar las ventanas emergentes (Modales)
+        function abrirModal(idModal) {
+            document.getElementById(idModal).style.display = 'flex';
+        }
+
+        function cerrarModal(idModal) {
+            document.getElementById(idModal).style.display = 'none';
+        }
+
+        // Lógica para abrir el modal de contraseña e inyectar el nombre del usuario
+        function abrirModalClave(username) {
+            document.getElementById('usuarioSeleccionado').innerText = username;
+            // Limpiar campos por si acaso
+            document.getElementById('nuevaClave').value = '';
+            document.getElementById('confirmaClave').value = '';
+            abrirModal('modalClave');
+        }
+
+        function editarUsuario(nombre) {
+            // Simulamos que cargamos los datos del usuario en el modal
+            document.getElementById('nombreCompleto').value = nombre;
+            abrirModal('modalNuevoUsuario');
+        }
+
+        // Validación al guardar la contraseña
+        function guardarClave(evento) {
+            evento.preventDefault();
+            const clave1 = document.getElementById('nuevaClave').value;
+            const clave2 = document.getElementById('confirmaClave').value;
+            const usuario = document.getElementById('usuarioSeleccionado').innerText;
+
+            if(clave1 !== clave2) {
+                alert("⛔ Error: Las contraseñas no coinciden. Intenta de nuevo.");
+            } else {
+                alert("✅ La contraseña de " + usuario + " ha sido actualizada correctamente.");
+                cerrarModal('modalClave');
+            }
+        }
+
+        // Simulación de guardar un usuario
+        function guardarUsuario(evento) {
+            evento.preventDefault();
+            alert("✅ Datos del usuario guardados con éxito.");
+            cerrarModal('modalNuevoUsuario');
+        }
+    </script>
+</body>
+</html>

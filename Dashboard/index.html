@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COMUNAPP - Iniciar Sesión</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #E67E22; /* Tono cálido, excelente para el rubro de panadería/alimentos */
+            --background: #ecf0f1;
+            --text: #333;
+            --white: #fff;
+            --error: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { 
+            background-color: var(--background); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+        }
+
+        .login-container {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border-top: 6px solid var(--secondary);
+        }
+
+        .logo { font-size: 28px; font-weight: bold; color: var(--primary); margin-bottom: 10px; letter-spacing: 2px; }
+        .subtitle { color: #7f8c8d; font-size: 14px; margin-bottom: 30px; }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--primary); font-size: 14px; }
+        .form-group input[type="text"], 
+        .form-group input[type="password"] {
+            width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus { border-color: var(--secondary); outline: none; }
+
+        /* Estilos del Selector de Turno */
+        .turnos-container {
+            display: flex; gap: 10px; margin-bottom: 25px;
+        }
+        .turno-opcion {
+            flex: 1; position: relative;
+        }
+        .turno-opcion input[type="radio"] { display: none; } /* Ocultamos el radio button original */
+        .turno-label {
+            display: block; padding: 12px; text-align: center; border: 2px solid #ccc;
+            border-radius: 5px; cursor: pointer; font-weight: bold; color: #7f8c8d;
+            transition: all 0.3s;
+        }
+        /* Cambios cuando se selecciona un turno */
+        .turno-opcion input[type="radio"]:checked + .turno-label {
+            background-color: var(--secondary); color: var(--white); border-color: var(--secondary);
+        }
+
+        /* Botón de Ingreso y Errores */
+        .btn-ingresar {
+            width: 100%; background-color: var(--primary); color: var(--white);
+            padding: 14px; border: none; border-radius: 5px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: background-color 0.3s; margin-top: 10px;
+        }
+        .btn-ingresar:hover { background-color: #1a252f; }
+        
+        .mensaje-error { color: var(--error); font-size: 14px; margin-bottom: 15px; display: none; font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="logo">COMUNAPP</div>
+        <div class="subtitle">Sistema de Control y Ventas</div>
+
+        <div class="mensaje-error" id="errorMsg">⚠️ Por favor, selecciona un turno.</div>
+
+        <form id="loginForm" onsubmit="validarLogin(event)">
+            
+            <div class="form-group">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" placeholder="ej. manuel.ventas" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <div class="form-group">
+                <label>Seleccionar Turno</label>
+                <div class="turnos-container">
+                    <div class="turno-opcion">
+                        <input type="radio" id="turnoManana" name="turno" value="Mañana">
+                        <label class="turno-label" for="turnoManana">☀️ Mañana</label>
+                    </div>
+                    <div class="turno-opcion">
+                        <input type="radio" id="turnoTarde" name="turno" value="Tarde">
+                        <label class="turno-label" for="turnoTarde">🌙 Tarde</label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-ingresar">Ingresar al Sistema</button>
+        </form>
+    </div>
+
+    <script>
+        function validarLogin(evento) {
+            // Evita que la página se recargue inmediatamente al darle a "Ingresar"
+            evento.preventDefault(); 
+            
+            const usuario = document.getElementById('username').value;
+            const clave = document.getElementById('password').value;
+            const mensajeError = document.getElementById('errorMsg');
+            
+            // Buscar cuál turno está seleccionado
+            let turnoSeleccionado = null;
+            const opcionesTurno = document.getElementsByName('turno');
+            for(let i = 0; i < opcionesTurno.length; i++) {
+                if(opcionesTurno[i].checked) {
+                    turnoSeleccionado = opcionesTurno[i].value;
+                    break;
+                }
+            }
+
+            // 1. Validar que obligatoriamente se seleccionó un turno
+            if (!turnoSeleccionado) {
+                mensajeError.innerText = "⚠️ Debes seleccionar el turno (Mañana o Tarde).";
+                mensajeError.style.display = "block";
+                return; // Detiene la función aquí
+            }
+
+            // 2. Simulación de validación de credenciales (Aquí iría tu conexión a la Base de Datos)
+            if (usuario.trim() !== "" && clave.trim() !== "") {
+                mensajeError.style.display = "none";
+                
+                // Mensaje de éxito temporal
+                alert("¡Bienvenido " + usuario + "! Ingresando al Turno: " + turnoSeleccionado);
+                
+                // Redirección al Dashboard que hicimos antes
+                window.location.href = "dashboard.html"; 
+            } else {
+                mensajeError.innerText = "⚠️ Usuario o contraseña incorrectos.";
+                mensajeError.style.display = "block";
+            }
+        }
+    </script>
+
+</body>
+</html>
